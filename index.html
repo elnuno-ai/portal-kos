@@ -684,6 +684,9 @@
             <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-semibold leading-relaxed">
               Simpan Username dan PIN di atas. Kredensial ini otomatis aktif untuk Sign In Member Portal Kos & mIRC32.
             </div>
+            <button type="button" onclick="openTenantProfileModal(currentSession ? currentSession.username : null)" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm">
+              ✏️ Lengkapi / Ubah Data Saya
+            </button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1251,6 +1254,7 @@
             <h3 class="font-extrabold text-lg text-stone-900">👥 Penghuni Kos Aktif & KTP</h3>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="exportTenantsCsv('active')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold" title="Unduh CSV (Excel/Google Sheets)">📥 Backup CSV / Sheets</button>
+              <button type="button" onclick="openTenantProfileModal(null)" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-bold" title="Input data penghuni secara manual">➕ Tambah Penghuni</button>
               <span id="adminActiveTenantCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">3 Aktif</span>
             </div>
           </div>
@@ -1716,6 +1720,79 @@
       </div>
       <div id="ktpModalBody" class="space-y-2.5 text-xs text-stone-700"></div>
     </div>
+  </div>
+
+  <!-- MODAL DATA PENGHUNI (ADMIN: TAMBAH/EDIT, PENGHUNI: EDIT SENDIRI) -->
+  <div id="tenantProfileModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <form id="tenantProfileForm" class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto text-xs">
+      <div class="flex items-start justify-between gap-2 border-b border-stone-200 pb-2">
+        <div>
+          <h4 class="font-extrabold text-stone-900 text-base" id="tenantProfileModalTitle">Data Penghuni</h4>
+          <p class="text-[11px] text-stone-500 mt-0.5" id="tenantProfileModalHint"></p>
+        </div>
+        <button type="button" onclick="closeTenantProfileModal()" class="text-stone-500 hover:text-stone-900 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="block font-bold text-stone-700 sm:col-span-2">Nama Lengkap (Sesuai KTP) *
+          <input type="text" id="tpFullName" required class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+        </label>
+        <label class="block font-bold text-stone-700" id="tpRoomWrap">Unit Kamar
+          <select id="tpRoomId" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white"></select>
+        </label>
+        <label class="block font-bold text-stone-700">Tanggal Masuk
+          <input type="text" id="tpJoinDate" placeholder="01 Nov 2026" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+        </label>
+        <label class="block font-bold text-stone-700">Nomor HP / WhatsApp *
+          <input type="tel" id="tpPhone" required class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+        </label>
+        <label class="block font-bold text-stone-700">Kontak Darurat *
+          <input type="tel" id="tpEmergencyPhone" required class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+        </label>
+        <label class="block font-bold text-stone-700 sm:col-span-2">Alamat Asli (Sesuai KTP) *
+          <textarea id="tpOriginAddress" rows="2" required class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white"></textarea>
+        </label>
+        <label class="block font-bold text-stone-700">Profesi / Status
+          <select id="tpProfession" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white">
+            <option value="Mahasiswa">Mahasiswa</option>
+            <option value="Karyawan Swasta">Karyawan Swasta</option>
+            <option value="ASN / Pegawai Instansi">ASN / Pegawai Instansi</option>
+            <option value="Wirausaha / Freelancer">Wirausaha / Freelancer</option>
+          </select>
+        </label>
+        <label class="block font-bold text-stone-700">Kantor / Kampus / Sekolah
+          <input type="text" id="tpWorkplace" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+        </label>
+        <label class="block font-bold text-stone-700">Akun Media Sosial
+          <input type="text" id="tpSocialHandle" placeholder="@username" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white" />
+        </label>
+        <label class="block font-bold text-stone-700" id="tpUsernameWrap">Username Login (Wi-Fi & Portal)
+          <input type="text" id="tpUsername" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-mono-code" />
+        </label>
+        <label class="block font-bold text-stone-700" id="tpPinWrap">PIN (4 digit)
+          <input type="text" id="tpPin" inputmode="numeric" maxlength="4" class="mt-1 w-full px-2.5 py-2 rounded-xl border border-stone-300 bg-white font-mono-code" />
+        </label>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+        <div class="font-bold text-stone-700">Foto KTP</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="file" id="tpKtpInput" accept="image/*" class="text-[11px] text-stone-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-stone-200 file:text-stone-800" />
+          <button type="button" onclick="removeTenantProfileKtp()" class="px-2 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 font-bold text-[11px]">Hapus Foto</button>
+        </div>
+        <div id="tpKtpPreviewWrap" class="hidden">
+          <img id="tpKtpPreviewImg" alt="Preview KTP" class="w-40 h-24 object-cover rounded-lg border border-stone-300" />
+        </div>
+        <div id="tpKtpEmpty" class="text-[11px] text-stone-500 italic">Belum ada foto KTP.</div>
+      </div>
+
+      <div id="tenantProfileMsg" class="hidden text-[11px] font-semibold border rounded-lg px-2.5 py-1.5"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="closeTenantProfileModal()" class="flex-1 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">Batal</button>
+        <button type="submit" id="tenantProfileSubmitBtn" class="flex-1 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold">💾 Simpan Data</button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL CATAT PEMBAYARAN (CASH / TRANSFER) -->
@@ -2285,7 +2362,7 @@
         clearTimeout(stateSaveTimer);
         stateSaveTimer = null;
       }
-      await savePortalState();
+      return await savePortalState();
     }
 
     async function syncStateFromServer() {
@@ -4812,6 +4889,7 @@
               <button type="button" onclick="openPaymentLogsModal('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold">🧾 Log Pembayaran</button>
               <button type="button" onclick="openBillingPeriodsModal('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-950 font-bold">📚 Atur Tagihan</button>
               <button type="button" onclick="regenerateTenantWifiPass('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-950 font-bold" title="Acak Ulang Password Wi-Fi Kamar">🔑 Reset Pass Wi-Fi</button>
+              <button type="button" onclick="openTenantProfileModal('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-950 font-bold">✏️ Edit Data</button>
               <button type="button" onclick="viewTenantKtp('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold">🪪 KTP & Bio</button>
               <button type="button" onclick="openCheckoutModal('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 font-bold">Check-Out</button>
               <button type="button" onclick="deleteTenantPermanently('${t.username}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 font-bold" title="Hapus data tes/duplikat tanpa arsip">🗑️ Hapus</button>
@@ -5710,7 +5788,405 @@
       showToast('Log pembayaran dihapus.', 'info');
     }
 
-    // ==================== BUKU TAGIHAN PER PERIODE & CASHFLOW ====================
+    // ==================== DATA PENGHUNI: INPUT MANUAL, EDIT ADMIN & PENGHUNI ====================
+    let tenantProfileEditingUsername = null;
+    let tenantProfileKtpPhoto = null;
+    let tenantProfileIsAdminMode = false;
+
+    function normalizePhoneInput(value) {
+      const digits = String(value || '').replace(/[^\d+]/g, '');
+      if (digits.startsWith('+62')) return '0' + digits.slice(3);
+      if (digits.startsWith('62')) return '0' + digits.slice(2);
+      return digits;
+    }
+
+    function nextTenantUsername(roomName, fullName) {
+      const firstWord = (String(fullName || '').trim().split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'penghuni';
+      const rawNumber = (String(roomName || '').match(/\d+/) || [''])[0];
+      const numberPart = rawNumber.padStart(2, '0').slice(-2);
+      let username = `kmr${numberPart}-${firstWord}`;
+      let suffix = 2;
+      while (registeredTenants.some(t => t.username === username) || pendingTenants.some(t => t.username === username)) {
+        username = `kmr${numberPart}-${firstWord}-${suffix++}`;
+      }
+      return username;
+    }
+
+    function buildTenantNickname(roomName, fullName) {
+      const rawNumber = (String(roomName || '').match(/\d+/) || [''])[0];
+      const numberPart = rawNumber.padStart(2, '0').slice(-2);
+      const firstWord = (String(fullName || '').trim().split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'penghuni';
+      return `Kamar${numberPart}_${firstWord.charAt(0).toUpperCase()}${firstWord.slice(1)}`;
+    }
+
+    function canCurrentUserEditTenant(username) {
+      if (!currentSession) return false;
+      if (currentSession.role === 'admin') return true;
+      return !!username && currentSession.username === username;
+    }
+
+    function fillTenantProfileRoomOptions(selectedRoomId, allowCurrentRoomId) {
+      const select = document.getElementById('tpRoomId');
+      if (!select) return;
+      const available = rooms.filter(room => {
+        if (room.id === allowCurrentRoomId) return true;
+        if (room.status !== 'available') return false;
+        return !registeredTenants.some(t => t.roomId === room.id);
+      });
+      select.innerHTML = available.length
+        ? available.map(room => `<option value="${escapeHtml(room.id)}">${escapeHtml(room.name)}${room.id === allowCurrentRoomId ? ' (kamar sekarang)' : ''}</option>`).join('')
+        : '<option value="">Tidak ada kamar tersedia</option>';
+      if (selectedRoomId) select.value = selectedRoomId;
+    }
+
+    function updateTenantProfileKtpPreview() {
+      const wrap = document.getElementById('tpKtpPreviewWrap');
+      const img = document.getElementById('tpKtpPreviewImg');
+      const empty = document.getElementById('tpKtpEmpty');
+      if (!wrap || !img || !empty) return;
+      if (tenantProfileKtpPhoto) {
+        img.src = tenantProfileKtpPhoto;
+        wrap.classList.remove('hidden');
+        empty.classList.add('hidden');
+      } else {
+        img.removeAttribute('src');
+        wrap.classList.add('hidden');
+        empty.classList.remove('hidden');
+      }
+    }
+
+    function removeTenantProfileKtp() {
+      tenantProfileKtpPhoto = null;
+      const input = document.getElementById('tpKtpInput');
+      if (input) input.value = '';
+      updateTenantProfileKtpPreview();
+    }
+
+    function showTenantProfileMsg(message, type = 'info') {
+      const el = document.getElementById('tenantProfileMsg');
+      if (!el) return;
+      const styles = {
+        info: 'bg-stone-100 text-stone-700 border-stone-300',
+        success: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+        error: 'bg-red-50 text-red-900 border-red-300'
+      };
+      el.className = `text-[11px] font-semibold border rounded-lg px-2.5 py-1.5 leading-relaxed ${styles[type] || styles.info}`;
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function openTenantProfileModal(username) {
+      const isAdmin = !!(currentSession && currentSession.role === 'admin');
+      const target = username ? registeredTenants.find(t => t.username === username) : null;
+
+      if (username && !target) {
+        showToast('Data penghuni tidak ditemukan (mungkin sudah check-out).', 'warning');
+        return;
+      }
+      if (username && !canCurrentUserEditTenant(username)) {
+        showToast('Anda hanya dapat mengubah data akun sendiri.', 'warning');
+        return;
+      }
+      if (!isAdmin && !currentSession) {
+        showToast('Silakan masuk terlebih dahulu untuk mengubah data Anda.', 'warning');
+        return;
+      }
+
+      tenantProfileEditingUsername = target ? target.username : null;
+      tenantProfileIsAdminMode = isAdmin;
+      tenantProfileKtpPhoto = target ? (target.ktpPhoto || null) : null;
+
+      const title = document.getElementById('tenantProfileModalTitle');
+      const hint = document.getElementById('tenantProfileModalHint');
+      const msg = document.getElementById('tenantProfileMsg');
+      if (msg) msg.classList.add('hidden');
+
+      if (title) {
+        title.textContent = target
+          ? `${isAdmin ? 'Edit Data Penghuni' : 'Data Saya'}: ${target.fullName}`
+          : 'Tambah Penghuni Manual';
+      }
+      if (hint) {
+        hint.textContent = isAdmin
+          ? (target ? 'Perubahan langsung tersimpan ke server.' : 'Isi data penghuni yang mendaftar langsung ke pengelola (tanpa antrean verifikasi).')
+          : 'Lengkapi atau perbaiki data Anda. Username & PIN tidak dapat diubah sendiri — hubungi Admin bila perlu.';
+      }
+
+      ['tpFullName', 'tpPhone', 'tpEmergencyPhone', 'tpOriginAddress', 'tpWorkplace', 'tpSocialHandle', 'tpJoinDate', 'tpUsername', 'tpPin']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+
+      document.getElementById('tpFullName').value = target ? (target.fullName || '') : '';
+      document.getElementById('tpPhone').value = target ? (target.phone || '') : '';
+      document.getElementById('tpEmergencyPhone').value = target ? (target.emergencyPhone || '') : '';
+      document.getElementById('tpOriginAddress').value = target ? (target.originAddress || '') : '';
+      document.getElementById('tpWorkplace').value = target ? (target.workplace || '') : '';
+      document.getElementById('tpSocialHandle').value = target ? (target.socialHandle || '') : '';
+      document.getElementById('tpJoinDate').value = target
+        ? (target.joinDate || formatDateID(toISODateLocal(new Date())))
+        : formatDateID(toISODateLocal(new Date()));
+
+      const professionSelect = document.getElementById('tpProfession');
+      if (professionSelect) {
+        const value = target && target.profession ? target.profession : 'Mahasiswa';
+        const exists = Array.from(professionSelect.options).some(opt => opt.value === value);
+        if (!exists && value) {
+          const opt = document.createElement('option');
+          opt.value = value;
+          opt.textContent = value;
+          professionSelect.appendChild(opt);
+        }
+        professionSelect.value = value;
+      }
+
+      // Data yang hanya boleh diubah Admin
+      const roomWrap = document.getElementById('tpRoomWrap');
+      const usernameWrap = document.getElementById('tpUsernameWrap');
+      const pinWrap = document.getElementById('tpPinWrap');
+      const adminOnlyFields = [roomWrap, usernameWrap, pinWrap];
+      adminOnlyFields.forEach(el => { if (el) el.classList.toggle('hidden', !isAdmin); });
+
+      fillTenantProfileRoomOptions(target ? target.roomId : '', target ? target.roomId : null);
+
+      const usernameEl = document.getElementById('tpUsername');
+      const pinEl = document.getElementById('tpPin');
+      if (usernameEl) usernameEl.value = target ? (target.username || '') : '';
+      if (pinEl) pinEl.value = target ? (target.pin || '1234') : '1234';
+      if (usernameEl) usernameEl.placeholder = target ? '' : 'Otomatis bila kosong (kmrXX-nama)';
+
+      updateTenantProfileKtpPreview();
+      document.getElementById('tenantProfileModal').classList.remove('hidden');
+    }
+
+    function closeTenantProfileModal() {
+      const modal = document.getElementById('tenantProfileModal');
+      if (modal) modal.classList.add('hidden');
+      tenantProfileEditingUsername = null;
+      tenantProfileKtpPhoto = null;
+      tenantProfileIsAdminMode = false;
+    }
+
+    function isTenantProfileComplete(tenant) {
+      if (!tenant) return false;
+      return ['fullName', 'phone', 'emergencyPhone', 'originAddress', 'profession', 'workplace']
+        .every(field => String(tenant[field] || '').trim() !== '');
+    }
+
+    async function submitTenantProfileForm(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('tpFullName').value.trim();
+      const phone = normalizePhoneInput(document.getElementById('tpPhone').value);
+      const emergencyPhone = document.getElementById('tpEmergencyPhone').value.trim();
+      const originAddress = document.getElementById('tpOriginAddress').value.trim();
+      const profession = document.getElementById('tpProfession').value;
+      const workplace = document.getElementById('tpWorkplace').value.trim();
+      const socialHandle = document.getElementById('tpSocialHandle').value.trim();
+      const joinDateInput = document.getElementById('tpJoinDate').value.trim();
+
+      if (!fullName || !phone || !emergencyPhone || !originAddress) {
+        showTenantProfileMsg('Nama, HP, kontak darurat, dan alamat wajib diisi.', 'error');
+        return;
+      }
+
+      const isAdmin = !!(currentSession && currentSession.role === 'admin');
+      await pullLatestStateBeforeMutation();
+
+      if (tenantProfileEditingUsername) {
+        const tenant = registeredTenants.find(t => t.username === tenantProfileEditingUsername);
+        if (!tenant) {
+          showTenantProfileMsg('Data penghuni tidak ditemukan (mungkin sudah check-out di perangkat lain).', 'error');
+          return;
+        }
+
+        const oldRoomId = tenant.roomId;
+        let newRoom = null;
+
+        if (isAdmin) {
+          const roomId = document.getElementById('tpRoomId').value;
+          const username = document.getElementById('tpUsername').value.trim().toLowerCase();
+          const pin = document.getElementById('tpPin').value.trim();
+
+          if (!roomId) {
+            showTenantProfileMsg('Kamar wajib dipilih.', 'error');
+            return;
+          }
+          if (!/^\d{4}$/.test(pin)) {
+            showTenantProfileMsg('PIN harus 4 digit angka.', 'error');
+            return;
+          }
+          if (username && registeredTenants.some(t => t.username === username && t.username !== tenant.username)) {
+            showTenantProfileMsg(`Username "${username}" sudah dipakai penghuni lain.`, 'error');
+            return;
+          }
+
+          newRoom = rooms.find(r => r.id === roomId);
+          if (!newRoom) {
+            showTenantProfileMsg('Kamar tidak ditemukan.', 'error');
+            return;
+          }
+          if (roomId !== oldRoomId && registeredTenants.some(t => t.roomId === roomId && t.username !== tenant.username)) {
+            showTenantProfileMsg('Kamar tujuan sudah terisi penghuni lain.', 'error');
+            return;
+          }
+
+          tenant.pin = pin;
+          if (username && username !== tenant.username) {
+            const oldUsername = tenant.username;
+            tenant.username = username;
+            tenant.wifiPassword = `${username}#${Math.floor(100 + Math.random() * 900)}`;
+            if (currentSession && currentSession.username === oldUsername) currentSession.username = username;
+          }
+        }
+
+        tenant.fullName = fullName;
+        tenant.phone = phone;
+        tenant.emergencyPhone = emergencyPhone;
+        tenant.originAddress = originAddress;
+        tenant.profession = profession;
+        tenant.workplace = workplace;
+        tenant.socialHandle = socialHandle;
+        if (joinDateInput) tenant.joinDate = joinDateInput;
+        if (tenantProfileKtpPhoto !== null) tenant.ktpPhoto = tenantProfileKtpPhoto;
+
+        if (isAdmin && newRoom && newRoom.id !== oldRoomId) {
+          const oldRoom = rooms.find(r => r.id === oldRoomId);
+          if (oldRoom) { oldRoom.status = 'available'; oldRoom.tenant = null; }
+          newRoom.status = 'occupied';
+          newRoom.tenant = tenant.fullName;
+          tenant.roomId = newRoom.id;
+          tenant.roomName = newRoom.name;
+          tenant.nickname = buildTenantNickname(newRoom.name, tenant.fullName);
+          pushMircMessage('#umum', {
+            type: 'system',
+            time: getNowTimeStr(),
+            text: `*** Data & kamar diperbarui Admin: ${tenant.fullName} kini di ${newRoom.name} (+${tenant.nickname}).`
+          });
+        } else if (isAdmin) {
+          tenant.nickname = buildTenantNickname(tenant.roomName, tenant.fullName);
+          if (newRoom) {
+            newRoom.status = 'occupied';
+            newRoom.tenant = tenant.fullName;
+          }
+        }
+
+        if (currentSession && currentSession.username === tenant.username) {
+          Object.assign(currentSession, {
+            fullName: tenant.fullName,
+            phone: tenant.phone,
+            emergencyPhone: tenant.emergencyPhone,
+            originAddress: tenant.originAddress,
+            profession: tenant.profession,
+            workplace: tenant.workplace,
+            socialHandle: tenant.socialHandle,
+            joinDate: tenant.joinDate,
+            ktpPhoto: tenant.ktpPhoto,
+            roomId: tenant.roomId,
+            roomName: tenant.roomName,
+            nickname: tenant.nickname,
+            pin: tenant.pin
+          });
+        }
+
+        renderRooms();
+        renderAdminPanel();
+        renderMircUserList();
+        renderAccountCard();
+        updateBillingWaConfirmLink();
+        const saved = await saveStateImmediately();
+        if (saved) {
+          closeTenantProfileModal();
+          showToast(`Data ${tenant.fullName} berhasil diperbarui.`, 'success');
+        } else {
+          showTenantProfileMsg('Data gagal disimpan ke server. Periksa koneksi lalu coba lagi.', 'error');
+        }
+        return;
+      }
+
+      // Tambah penghuni manual (khusus Admin)
+      if (!isAdmin) {
+        showTenantProfileMsg('Hanya Admin yang dapat menambah penghuni.', 'error');
+        return;
+      }
+      const roomId = document.getElementById('tpRoomId').value;
+      const newRoom = rooms.find(r => r.id === roomId);
+      if (!newRoom) {
+        showTenantProfileMsg('Pilih kamar yang tersedia terlebih dahulu.', 'error');
+        return;
+      }
+      const roomTakenBy = registeredTenants.find(t => t.roomId === roomId);
+      if (roomTakenBy) {
+        showTenantProfileMsg(`Kamar ini sudah dihuni ${roomTakenBy.fullName}.`, 'error');
+        return;
+      }
+
+      const usernameInput = document.getElementById('tpUsername').value.trim().toLowerCase();
+      const username = usernameInput || nextTenantUsername(newRoom.name, fullName);
+      if (registeredTenants.some(t => t.username === username) || pendingTenants.some(t => t.username === username)) {
+        showTenantProfileMsg(`Username "${username}" sudah dipakai. Gunakan username lain.`, 'error');
+        return;
+      }
+      const pin = document.getElementById('tpPin').value.trim() || '1234';
+      if (!/^\d{4}$/.test(pin)) {
+        showTenantProfileMsg('PIN harus 4 digit angka.', 'error');
+        return;
+      }
+
+      const pricing = getCatalogItemPricing(newRoom);
+      const tenant = {
+        username,
+        pin,
+        wifiPassword: `${username}#${Math.floor(100 + Math.random() * 900)}`,
+        fullName,
+        roomId: newRoom.id,
+        roomName: newRoom.name,
+        nickname: buildTenantNickname(newRoom.name, fullName),
+        phone,
+        emergencyPhone,
+        originAddress,
+        profession,
+        workplace,
+        socialHandle,
+        ktpPhoto: tenantProfileKtpPhoto,
+        joinDate: joinDateInput || formatDateID(toISODateLocal(new Date())),
+        billingStatus: 'LUNAS',
+        billingAmount: pricing.formattedActive,
+        nextDueDate: toISODateLocal(new Date()),
+        pwaMemberSubscribed: false,
+        pushSubscription: null,
+        pushDeviceToken: null,
+        paymentLogs: [],
+        createdBy: 'Admin (input manual)'
+      };
+
+      registeredTenants.push(tenant);
+      newRoom.status = 'occupied';
+      newRoom.tenant = tenant.fullName;
+      pushMircMessage('#umum', {
+        type: 'system',
+        time: getNowTimeStr(),
+        text: `*** +${tenant.nickname} (${tenant.fullName}) telah bergabung di ${tenant.roomName}.`
+      });
+
+      renderRooms();
+      renderAdminPanel();
+      renderMircUserList();
+      const saved = await saveStateImmediately();
+      if (saved) {
+        closeTenantProfileModal();
+        showToast(`Penghuni ${tenant.fullName} ditambahkan. Username ${tenant.username} • PIN ${tenant.pin}.`, 'success');
+      } else {
+        showTenantProfileMsg('Data gagal disimpan ke server. Periksa koneksi lalu coba lagi.', 'error');
+      }
+    }
+
+    function openOwnProfile() {
+      if (!currentSession || currentSession.role !== 'tenant') {
+        showToast('Fitur ini khusus penghuni yang sudah sign in.', 'warning');
+        return;
+      }
+      openTenantProfileModal(currentSession.username);
+    }
+
+
     let billingPeriodsActiveUser = null;
 
     function getBillingActiveTenant() {
@@ -6469,6 +6945,16 @@
     });
 
     document.getElementById('recordPaymentForm').addEventListener('submit', submitRecordPaymentForm);
+
+    document.getElementById('tenantProfileForm').addEventListener('submit', submitTenantProfileForm);
+
+    document.getElementById('tpKtpInput').addEventListener('change', function (e) {
+      if (!e.target.files[0]) return;
+      compressImageToWebP(e.target.files[0], 450, false, (webp) => {
+        tenantProfileKtpPhoto = webp;
+        updateTenantProfileKtpPreview();
+      });
+    });
 
     document.getElementById('regKtpInput').addEventListener('change', function (e) {
       if (!e.target.files[0]) return;
