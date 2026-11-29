@@ -4020,8 +4020,7 @@
         return;
       }
       sel.innerHTML = '<option value="">— Pilih Kamar Kos Tersedia —</option>' + vacant.map(r => {
-        const pricing = getCatalogItemPricing(r);
-        return `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)} • ${pricing.formattedActive}/bln</option>`;
+        return `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`;
       }).join('');
       if (prev && vacant.some(r => r.id === prev)) sel.value = prev;
     }
