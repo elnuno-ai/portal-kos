@@ -271,7 +271,7 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 id="kosHeaderTitle" class="text-2xl sm:text-3xl font-extrabold text-stone-900">Katalog & Ketersediaan Kamar Kos</h2>
-          <p id="kosHeaderDesc" class="text-sm text-stone-600 mt-1">Total <span id="kosTotalHeaderCount">7</span> unit kamar • Jaringan MikroTik RB750Gr3 Hotspot (Batas 2 perangkat aktif/kamar).</p>
+          <p id="kosHeaderDesc" class="text-sm text-stone-600 mt-1">Total <span id="kosTotalHeaderCount">7</span> unit kamar • <span id="kosHeaderDescText">Jaringan MikroTik RB750Gr3 Hotspot (Batas 2 perangkat aktif/kamar).</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200" id="kosSummaryAvailable">● 4 Tersedia</span>
@@ -3563,6 +3563,10 @@
         } else if (cfg.key === 'kos') {
           const h = document.getElementById('kosHeaderTitle');
           if (h) h.textContent = cfg.sectionTitle;
+          // Angka "Total N unit kamar" tetap dinamis (diisi renderRooms),
+          // jadi hanya bagian keterangan setelahnya yang diganti.
+          const descText = document.getElementById('kosHeaderDescText');
+          if (descText) descText.textContent = cfg.sectionDesc || '';
         } else if (cfg.key === 'sedhah') {
           const h = document.getElementById('sedhahHeaderTitle');
           const d = document.getElementById('sedhahHeaderDesc');
@@ -7172,13 +7176,18 @@
     });
 
     // Catalog Display & WhatsApp Settings
-    document.getElementById('adminCatalogSettingsForm').addEventListener('submit', function (e) {
+    document.getElementById('adminCatalogSettingsForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       catalogConfig.showOnlyAvailable = document.getElementById('adminCatalogMode').value === 'available';
       catalogConfig.whatsappNumber = normalizeWhatsappNumber(document.getElementById('adminWhatsappNumber').value);
       renderRooms();
       renderAdminPanel();
-      showToast('Pengaturan tampilan katalog Info Kos disimpan!', 'success');
+      const saved = await saveStateImmediately();
+      if (saved) {
+        showToast('Pengaturan katalog Info Kos disimpan!', 'success');
+      } else {
+        showToast('Pengaturan katalog gagal disimpan ke server. Periksa koneksi lalu coba lagi.', 'error');
+      }
     });
 
     // Tata Tertib & Peraturan Kos Handlers
@@ -7561,7 +7570,7 @@
       showToast(`Tab "${navLabel}" berhasil ditambahkan!`, 'success');
     });
 
-    document.getElementById('editTabConfigForm').addEventListener('submit', function (e) {
+    document.getElementById('editTabConfigForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const key = document.getElementById('editTabKey').value;
       const cfg = tabConfigs.find(t => t.key === key);
@@ -7573,7 +7582,12 @@
       applyTabTextsToDOM();
       renderNavigationTabs();
       renderAdminPanel();
-      showToast('Pengaturan tab berhasil diperbarui!', 'success');
+      const saved = await saveStateImmediately();
+      if (saved) {
+        showToast('Pengaturan tab berhasil diperbarui!', 'success');
+      } else {
+        showToast('Pengaturan tab gagal disimpan ke server. Periksa koneksi lalu coba lagi.', 'error');
+      }
     });
 
     document.getElementById('adminAddRadarForm').addEventListener('submit', function (e) {
